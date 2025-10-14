@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kế hoạch Triển khai: Dịch vụ Giao hàng tại Khu vực Đặc biệt</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <style>
+        /* CSS Variables for Logistics Theme */
+        :root {
+            --primary-color: #0d47a1; /* Deep Blue */
+            --secondary-color: #1976d2; /* Medium Blue */
+            --accent-color: #ff6f00; /* Orange */
+            --text-color: #333;
+            --light-gray: #f4f6f8;
+            --border-color: #dee2e6;
+            --success-color: #2e7d32; /* Green */
+            --warning-color: #ed6c02; /* Amber */
+            --white-color: #ffffff;
+        }
+
+        /* General Setup */
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--light-gray);
+            color: var(--text-color);
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        /* Report Container */
+        .report-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: var(--white-color);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 40px 50px;
+            position: relative; /* Thêm để định vị logo tuyệt đối */
+        }
+
+        /* Header */
+        .report-header {
+            text-align: center;
+            border-bottom: 4px solid var(--primary-color);
+            padding-bottom: 20px;
+            margin-bottom: 40px;
+        }
+        .report-logo {
+            height: 220px; /* Kích thước logo mới */
+            position: absolute; /* Định vị tuyệt đối */
+            top: 10px; /* Cách lề trên của .report-container */
+            left: 10px; /* Cách lề trái của .report-container */
+            margin-bottom: 15px; /* Giữ margin-bottom để không ảnh hưởng đến tiêu đề */
+        }
+        .report-header h1 {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin: 0 0 10px 0;
+            padding-top: 20px; /* Thêm padding để không bị logo che */
+        }
+        .report-header h2 {
+            font-size: 1.4rem;
+            font-weight: 400;
+            opacity: 0.8;
+            margin: 0;
+        }
+        .report-header p {
+            margin-top: 15px;
+            color: #555;
+        }
+
+        /* Section Styling */
+        .report-section {
+            margin-bottom: 50px;
+        }
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--secondary-color);
+            border-bottom: 2px solid var(--light-gray);
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+        .section-title i {
+            margin-right: 12px;
+        }
+
+        /* Grid Container */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+        }
+        .grid-item {
+            background: var(--light-gray);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary-color);
+        }
+        .grid-item i {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        .grid-item h4 {
+            margin: 0 0 10px 0;
+            font-size: 1.2rem;
+            color: var(--text-color);
+        }
+        .grid-item p {
+            margin: 0;
+            line-height: 1.6;
+        }
+        
+        /* Condition Box Styling */
+        .condition-container {
+            display: flex;
+            gap: 30px;
+            margin-top: 20px;
+        }
+        .condition-box {
+            flex: 1;
+            padding: 25px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .condition-box.apply {
+            border: 2px solid var(--success-color);
+            background-color: #f0f9f0;
+        }
+        .condition-box.exception {
+            border: 2px solid var(--warning-color);
+            background-color: #fff8f0;
+        }
+        .condition-box .condition-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin: 0 0 10px;
+        }
+        .condition-box.apply .condition-title { color: var(--success-color); }
+        .condition-box.exception .condition-title { color: var(--warning-color); }
+        .condition-box p { font-size: 1rem; margin: 0; }
+        .condition-box .weight-limit { font-size: 2rem; font-weight: 700; margin: 10px 0; }
+        
+        /* Table Styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 0.95rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+        }
+        thead {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        tbody tr:nth-child(even) {
+            background-color: var(--light-gray);
+        }
+        .highlight {
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+        .table-note {
+            font-style: italic;
+            font-size: 0.85rem;
+            color: #555;
+            display: block;
+            margin-top: 4px;
+        }
+        .table-caption {
+            font-weight: 500;
+            font-size: 1.2rem;
+            margin-top: 30px;
+            margin-bottom: 10px;
+        }
+        .table-wrapper {
+             overflow-x: auto;
+        }
+
+        /* List Styling for Notes & Plan */
+        .styled-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        .styled-list li {
+            background-color: #f9f9f9;
+            border-left: 4px solid var(--accent-color);
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 0 8px 8px 0;
+        }
+        .styled-list h4 {
+            margin: 0 0 8px 0;
+        }
+        .styled-list p { margin: 0; }
+
+        @media (max-width: 768px) {
+            .report-container { padding: 20px; }
+            .report-logo {
+                position: relative;
+                top: auto;
+                left: auto;
+                display: block;
+                margin: 0 auto 20px auto;
+            }
+            .report-header h1 { padding-top: 0; }
+            .report-header h2 { font-size: 1.2rem; }
+            .condition-container { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <main class="report-container">
+        <img src="https://www.shl.com/assets/logos/logo-one-mount-800x800.png" alt="OneMount Logo" class="report-logo">
+        <header class="report-header">
+            <h2>One Mount Logistics</h2>
+            <h1>Dịch vụ Giao hàng tại Khu vực Đặc biệt</h1>
+            <p>Ngày: 10/10/2025</p>
+        </header>
+
+        <section class="report-section">
+            <h2 class="section-title"><i class="fas fa-bullseye"></i>Tóm tắt Tình hình & Sự cần thiết</h2>
+            <div class="grid-container">
+                <div class="grid-item">
+                    <i class="fas fa-chart-line"></i>
+                    <h4>Nhu cầu Kinh doanh</h4>
+                    <p>Có cơ hội phát triển tệp khách hàng lớn tại khu hẻm nhỏ, chợ, khu cấm tải.</p>
+                </div>
+                <div class="grid-item">
+                    <i class="fas fa-cogs"></i>
+                    <h4>Thực trạng Vận hành</h4>
+                    <p>Đang hỗ trợ linh hoạt, chưa có quy trình. 3PLs gánh chi phí, các giải pháp (Sale hỗ trợ, khách tự ra lấy) không bền vững.</p>
+                </div>
+                 <div class="grid-item">
+                    <i class="fas fa-lightbulb"></i>
+                    <h4>Sự cần thiết</h4>
+                    <p>Chuẩn hóa dịch vụ, minh bạch chi phí, và tạo nền tảng để Kinh doanh mở rộng thị trường hiệu quả.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="report-section">
+            <h2 class="section-title"><i class="fas fa-info-circle"></i>Phạm vi & Điều kiện Áp dụng</h2>
+            <div class="condition-container">
+                <div class="condition-box apply">
+                    <span class="condition-title"><i class="fas fa-check-circle"></i> ÁP DỤNG CHO</span>
+                    <p>Các đơn hàng lẻ có tổng khối lượng</p>
+                    <div class="weight-limit">&lt; 60 kg</div>
+                </div>
+                <div class="condition-box exception">
+                    <span class="condition-title"><i class="fas fa-exclamation-triangle"></i> NGOẠI LỆ</span>
+                    <p>Các đơn hàng có tổng khối lượng</p>
+                    <div class="weight-limit">&ge; 60 kg</div>
+                    <p>Sẽ được hỗ trợ giao tùy trường hợp, cần phối hợp với Vận hành để kiểm tra và báo giá riêng.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="report-section">
+            <h2 class="section-title"><i class="fas fa-dollar-sign"></i>Biểu phí Dịch vụ Đề xuất</h2>
+            
+            <p class="table-caption">Phần A: Giao hàng tại Hẻm nhỏ / Khu cấm tải (Bảng phí tổng hợp)</p>
+            <div class="table-wrapper">
+                 <table>
+                    <thead>
+                        <tr>
+                            <th>Khối lượng / Khoảng cách</th>
+                            <th>&lt; 100m</th>
+                            <th>100m - 300m</th>
+                            <th>300m - 500m</th>
+                            <th>500m - dưới 1km</th>
+                            <th>Từ 1km trở lên</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><b>&lt; 60 kg</b> <span class="table-note">(Đơn hàng tiêu chuẩn)</span></td>
+                            <td>[Miễn phí]</td>
+                            <td class="highlight">10.000</td>
+                            <td class="highlight">20.000</td>
+                            <td class="highlight">30.000</td>
+                            <td>Báo giá riêng</td>
+                        </tr>
+                        <tr>
+                            <td><b>60 - 150 kg</b> <span class="table-note">(Đơn hàng ngoại lệ)</span></td>
+                            <td>30.000</td>
+                            <td>50.000</td>
+                            <td>60.000</td>
+                            <td class="highlight">90.000</td>
+                            <td class="highlight">Báo giá riêng</td>
+                        </tr>
+                        <tr>
+                            <td><b>151 - 500 kg</b> <span class="table-note">(Đơn hàng ngoại lệ)</span></td>
+                            <td>90.000</td>
+                            <td>100.000</td>
+                            <td>110.000</td>
+                            <td class="highlight">140.000</td>
+                            <td class="highlight">Báo giá riêng</td>
+                        </tr>
+                        <tr>
+                            <td><b>501 - 1.000 kg</b> <span class="table-note">(Đơn hàng ngoại lệ)</span></td>
+                            <td>120.000</td>
+                            <td>150.000</td>
+                            <td>170.000</td>
+                            <td class="highlight">200.000</td>
+                            <td class="highlight">Báo giá riêng</td>
+                        </tr>
+                        <tr>
+                            <td><b>1.001 - 2.500 kg</b> <span class="table-note">(Đơn hàng ngoại lệ)</span></td>
+                            <td>180.000</td>
+                            <td>200.000</td>
+                            <td>240.000</td>
+                            <td class="highlight">300.000</td>
+                            <td class="highlight">Báo giá riêng</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+             <p class="table-note" style="margin-top:15px;">
+                `*` <b>Đối với đơn < 60kg:</b> Biểu phí gốc<br>
+                `**` <b>Đối với đơn ≥ 60kg:</b> Biểu phí gốc áp dụng theo từng trường hợp và theo xác nhận của đối tác.
+            </p>
+
+            <p class="table-caption">Phần B: Giao hàng tại Chợ / Bãi xe (Áp dụng cho đơn < 60kg)</p>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Loại phí</th>
+                            <th>Chi tiết</th>
+                            <th>Phụ phí (chưa gồm VAT)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><b>Phí cố định</b></td>
+                            <td>Chi phí thời gian chờ, nhân công, sử dụng xe đẩy.</td>
+                            <td class="highlight">[Đề xuất 15.000đ]</td>
+                        </tr>
+                        <tr>
+                            <td><b>Phí biến đổi</b></td>
+                            <td>Phí gửi xe, bến bãi tại chợ/tòa nhà.</td>
+                            <td class="highlight">Theo biên lai thực tế (tối thiểu 30.000đ)</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2"><b>TỔNG PHỤ PHÍ</b></td>
+                            <td class="highlight">= Phí cố định + Phí biến đổi</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="report-section">
+            <h2 class="section-title"><i class="fas fa-exclamation-triangle"></i>Lưu ý Quan trọng (Đối với đơn ≥ 60kg)</h2>
+            <ul class="styled-list">
+                <li>
+                    <h4>Giới hạn Chi phí & Khối lượng</h4>
+                    <p>Phí hỗ trợ tối đa là <strong>300.000đ</strong>. Biểu phí chỉ áp dụng đến <strong>2.5 tấn và dưới 1km</strong>. Các đơn có khối lượng và khoảng cách cao hơn sẽ báo giá riêng.</p>
+                </li>
+                <li>
+                    <h4>Không bao gồm Phí Phát sinh Khác</h4>
+                    <p>Biểu phí trên <strong>CHƯA BAO GỒM</strong> phí gửi xe, phí vào cổng/bến bãi. Các chi phí này sẽ được cộng thêm theo từng trường hợp thực tế.</p>
+                </li>
+                <li>
+                    <h4>Phụ thuộc Điều kiện Thực tế</h4>
+                    <p>Việc hỗ trợ giao hàng còn tùy thuộc vào điều kiện tại điểm giao (hẻm quá nhỏ, không có nơi đỗ xe an toàn...). Đối tác có quyền từ chối nếu ảnh hưởng nghiêm trọng đến tiến độ giao hàng và rủi ro phát sinh.</p>
+                </li>
+                <li>
+                    <h4>Cần phê duyệt theo Cẩm nang phân quyền</h4>
+                    <p>Mức phí trong bảng là phí tham khảo. Kinh doanh <strong>BẮT BUỘC</strong> phải phối hợp với Vận hành để xác nhận mức phí cuối cùng và trình phê duyệt.</p>
+                </li>
+            </ul>
+        </section>
+        
+        <section class="report-section">
+             <h2 class="section-title"><i class="fas fa-sync-alt"></i>Quy trình Vận hành & Kiểm soát</h2>
+             <div class="grid-container">
+                <div class="grid-item">
+                    <i class="fas fa-headset"></i>
+                    <h4>Team Kinh doanh</h4>
+                    <p>Bắt buộc ghi chú theo cú pháp chuẩn khi lên đơn: <code>GIAO_HEM_NHO</code>, <code>GIAO_HEM_CHO</code>.</p>
+                </div>
+                <div class="grid-item">
+                    <i class="fas fa-truck-loading"></i>
+                    <h4>Team Vận hành</h4>
+                    <p>Dựa vào ghi chú để điều phối nguồn lực và kiểm soát phụ phí trên hệ thống.</p>
+                </div>
+                 <div class="grid-item">
+                    <i class="fas fa-mobile-alt"></i>
+                    <h4>Tài xế / 3PLs</h4>
+                    <p>Sử dụng <strong>app 1Seal</strong>, bắt buộc chụp ảnh chứng minh (vé xe, biển cấm, điểm giao) để được duyệt chi phí.</p>
+                </div>
+            </div>
+        </section>
+        
+        <section class="report-section">
+            <h2 class="section-title"><i class="fas fa-tasks"></i>Kế hoạch Triển khai(3 Tuần)</h2>
+            <ul class="styled-list">
+                <li>
+                    <h4>Giai đoạn 1: Chuẩn bị <i class="fas fa-clipboard-check"></i></h4>
+                    <p>Phổ biến thông tin, cấu hình hệ thống, chốt 1-2 khu vực trọng điểm để thí điểm.</p>
+                </li>
+                <li>
+                    <h4>Giai đoạn 2: Thí điểm <i class="fas fa-rocket"></i></h4>
+                    <p>Áp dụng quy trình và biểu phí mới. Vận hành phối hợp cùng Kinh Doanh giám sát chặt chẽ và hỗ trợ các vướng mắc.</p>
+                </li>
+                <li>
+                    <h4>Giai đoạn 3: Đánh giá & Mở rộng <i class="fas fa-chart-bar"></i></h4>
+                    <p>Tổng kết, tinh chỉnh lần cuối và ban hành thông báo triển khai trên toàn hệ thống Miền Nam.</p>
+                </li>
+            </ul>
+        </section>
+    </main>
+
+</body>
+</html>
